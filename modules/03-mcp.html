@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Module 03 — MCP & Agentic Tooling · Build With Claude Code</title>
+<meta name="description" content="Connect external systems via MCP. Build your own MCP server. Wire guardrail hooks." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..900,0..100,0..1&family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/styles.css">
+</head>
+<body data-page="module" data-module-num="3">
+
+<div class="topbar">
+  <a href="../index.html">
+    <div class="topbar-brand">Build With <span>Claude Code</span></div>
+  </a>
+  <div class="topbar-progress">
+    <span id="progressLabel">0 / 6</span>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="breadcrumb">
+    <a href="../index.html">Course</a>
+    <span class="breadcrumb-sep">/</span>
+    <span>Module 03</span>
+  </div>
+
+  <div class="detail-header">
+    <div>
+      <div class="hero-eyebrow" style="margin-bottom: 1rem;">Module 03 · ~135 min · the heaviest module</div>
+      <h1 class="detail-title">MCP &amp; Agentic <em>Tooling.</em></h1>
+      <p class="detail-lede">MCP is what turns Claude Code from a code editor into a general computer automation tool. This module connects you to the rest of your stack — and teaches you to build your own integrations.</p>
+    </div>
+
+    <div class="detail-sidebar">
+      <div class="sidebar-title">By the end, you can</div>
+      <div class="sidebar-objective">Explain MCP's client/server model</div>
+      <div class="sidebar-objective">Connect hosted MCP servers (GitHub, Linear)</div>
+      <div class="sidebar-objective">Build a custom MCP server in ~50 lines</div>
+      <div class="sidebar-objective">Wire a hook to enforce a guardrail</div>
+      <div class="sidebar-objective">Choose hooks vs. MCP vs. skills</div>
+    </div>
+  </div>
+
+  <!-- Lesson 1: Concept -->
+  <div class="lesson">
+    <div class="lesson-header">
+      <span class="lesson-tag">Lesson 3.1</span>
+      <span class="lesson-duration">~20 min · read</span>
+    </div>
+    <h3>MCP is USB-C for AI tools.</h3>
+
+    <p>The Model Context Protocol is one protocol, many devices. An MCP server exposes <strong>tools</strong> (functions Claude can call), <strong>resources</strong> (data Claude can read), and <strong>prompts</strong> (parameterized templates) over JSON-RPC. Claude Code is the client.</p>
+
+    <p>This means: if a service has an MCP server (most do now — GitHub, Linear, Slack, Notion, Asana, Figma, your database), Claude Code can interact with it without you writing glue code.</p>
+
+    <h4>Where MCP servers come from</h4>
+
+    <ol>
+      <li><strong>Hosted</strong> — Anthropic-vetted servers you connect via OAuth (GitHub, Linear, Slack, Notion, etc.). Connect in seconds.</li>
+      <li><strong>Community</strong> — open-source servers you run locally or self-host (Postgres, filesystem, fetch, memory, etc.).</li>
+      <li><strong>Self-built</strong> — your team's internal APIs, exposed via your own MCP server. ~50 lines with the SDK.</li>
+    </ol>
+
+    <h4>Hooks are different from MCP</h4>
+
+    <p>This trips people up. Both extend Claude Code. Here's the distinction:</p>
+
+    <ul>
+      <li><strong>MCP</strong> — gives Claude new <em>capabilities</em>. "You can now query our database." Probabilistic — Claude decides when to use it.</li>
+      <li><strong>Hooks</strong> — enforce <em>deterministic</em> behavior at lifecycle events. "Run prettier after every Write." "Block any bash command containing rm -rf." Always fires, never optional.</li>
+    </ul>
+
+    <p>Rule of thumb: if it <strong>must</strong> happen, use a hook. If Claude should be <strong>able</strong> to do it, use MCP.</p>
+
+    <h4>The lifecycle events</h4>
+
+    <div class="codeblock">
+      <div class="codeblock-header">
+        <span class="codeblock-title">Available hook events</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><span class="c-key">PreToolUse</span>      <span class="c-comment"># Before any tool runs. Can block.</span>
+<span class="c-key">PostToolUse</span>     <span class="c-comment"># After any tool runs. Format, lint, validate.</span>
+<span class="c-key">UserPromptSubmit</span> <span class="c-comment"># When the user sends a prompt. Can rewrite.</span>
+<span class="c-key">SessionStart</span>    <span class="c-comment"># When Claude Code launches.</span>
+<span class="c-key">SessionEnd</span>      <span class="c-comment"># When Claude Code exits.</span>
+<span class="c-key">Notification</span>    <span class="c-comment"># When Claude wants user attention.</span></pre>
+    </div>
+  </div>
+
+  <!-- Codelab 1 -->
+  <div class="lesson">
+    <div class="lesson-header">
+      <span class="lesson-tag codelab">Codelab 3.1</span>
+      <span class="lesson-duration">~20 min · hands-on</span>
+    </div>
+    <h3>Connect the GitHub MCP server.</h3>
+
+    <p>The fastest win. Five clicks, then Claude Code can list your PRs, read issue threads, post review comments, and check CI status.</p>
+
+    <h4>Step 1 — Add the connector</h4>
+
+    <p>Open Claude Code and run:</p>
+
+    <div class="codeblock">
+      <div class="codeblock-header">
+        <span class="codeblock-title">slash command</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre>/mcp</pre>
+    </div>
+
+    <p>Select <strong>Add server → GitHub</strong>. Authenticate via the browser. Confirm the scopes (read repo, write issues, write PRs — adjust to taste).</p>
+
+    <h4>Step 2 — Verify the tools loaded</h4>
+
+    <div class="codeblock">
+      <div class="codeblock-header">
+        <span class="codeblock-title">terminal</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre>/mcp</pre>
+    </div>
+
+    <p>You should see GitHub listed with its available tools: <code>list_pull_requests</code>, <code>create_issue_comment</code>, <code>get_issue</code>, etc.</p>
+
+    <h4>Step 3 — Use it</h4>
+
+    <div class="codeblock">
+      <div class="codeblock-header">
+        <span class="codeblock-title">prompt</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre>List my open PRs in devpilot. For the oldest one, read the diff
+and post a comment summarizing what changed and any concerns.</pre>
+    </div>
+
+    <p>Watch Claude reason about which tool to call. Use <code>/permissions</code> to constrain dangerous operations — for example, require approval before any <code>create_issue</code> or <code>create_issue_comment</code>.</p>
+  </div>
+
+  <!-- Codelab 2 -->
+  <div class="lesson">
+    <div class="lesson-header">
+      <span class="lesson-tag codelab">Codelab 3.2</span>
+      <span class="lesson-duration">~45 min · hands-on</span>
+    </div>
+    <h3>Build a custom MCP server.</h3>
+
+    <p>You'll expose three tools from a mock internal API: <code>get_oncall_engineer</code>, <code>list_incidents</code>, and <code>acknowledge_incident</code>. The skeleton is provided; you implement the logic.</p>
+
+    <h4>Step 1 — Clone the skeleton</h4>
+
+    <div class="codeblock">
+      <div class="codeblock-header">
+        <span class="codeblock-title">terminal</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre>git clone https://github.com/devpilot-course/team-mcp.git
+cd team-mcp
+npm install</pre>
+    </div>
+
+    <h4>Step 2 — Implement the tools</h4>
+
+    <p>Open <code>src/index.ts</code>. The skeleton has <code>get_oncall_engineer</code> stubbed out. Use it as the pattern for the other two.</p>
+
+    <div class="codeblock">
+      <div class="codeblock-header">
+        <span class="codeblock-title">src/index.ts</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><span class="c-key">import</span> { Server } <span class="c-key">from</span> <span class="c-str">"@modelcontextprotocol/sdk/server/index.js"</span>;
+<span class="c-key">import</span> { StdioServerTransport } <span class="c-key">from</span> <span class="c-str">"@modelcontextprotocol/sdk/server/stdio.js"</span>;
+<span class="c-key">import</span> { CallToolRequestSchema, ListToolsRequestSchema }
+  <span class="c-key">from</span> <span class="c-str">"@modelcontextprotocol/sdk/types.js"</span>;
+
+<span class="c-key">const</span> <span class="c-fn">server</span> = <span class="c-key">new</span> Server({ name: <span class="c-str">"devpilot-team"</span>, version: <span class="c-str">"0.1.0"</span> });
+
+server.setRequestHandler(ListToolsRequestSchema, <span class="c-key">async</span> () =&gt; ({
+  tools: [
+    {
+      name: <span class="c-str">"get_oncall_engineer"</span>,
+      description: <span class="c-str">"Returns the engineer currently on-call."</span>,
+      inputSchema: { type: <span class="c-str">"object"</span>, properties: {} }
+    },
+    <span class="c-comment">// TODO: add list_incidents and acknowledge_incident</span>
+  ]
+}));
+
+server.setRequestHandler(CallToolRequestSchema, <span class="c-key">async</span> (req) =&gt; {
+  <span class="c-key">if</span> (req.params.name === <span class="c-str">"get_oncall_engineer"</span>) {
+    <span class="c-key">return</span> { content: [{ type: <span class="c-str">"text"</span>, text: <span class="c-str">"Alex Chen"</span> }] };
+  }
+  <span class="c-comment">// TODO: handle the other tools</span>
+  <span class="c-key">throw new</span> Error(<span class="c-str">`Unknown tool: ${req.params.name}`</span>);
+});
+
+<span class="c-key">await</span> server.connect(<span class="c-key">new</span> StdioServerTransport());</pre>
+    </div>
+
+    <h4>Step 3 — Register it with Claude Code</h4>
+
+    <div class="codeblock">
+      <div class="codeblock-header">
+        <span class="codeblock-title">.mcp.json (in your devpilot repo)</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre>{
+  <span class="c-key">"mcpServers"</span>: {
+    <span class="c-key">"devpilot-team"</span>: {
+      <span class="c-key">"command"</span>: <span class="c-str">"node"</span>,
+      <span class="c-key">"args"</span>: [<span class="c-str">"../team-mcp/dist/index.js"</span>]
+    }
+  }
+}</pre>
+    </div>
+
+    <h4>Step 4 — Verify and test</h4>
+
+    <div class="codeblock">
+      <div class="codeblock-header">
+        <span class="codeblock-title">prompts</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre>Who's on-call right now?
+List all open incidents.
+Acknowledge incident INC-042 — I'm investigating.</pre>
+    </div>
+  </div>
+
+  <!-- Codelab 3 -->
+  <div class="lesson">
+    <div class="lesson-header">
+      <span class="lesson-tag codelab">Codelab 3.3</span>
+      <span class="lesson-duration">~15 min · hands-on</span>
+    </div>
+    <h3>Add a guardrail hook.</h3>
+
+    <p>A <code>PreToolUse</code> hook blocks any Bash command containing <code>rm -rf</code>, and any Write outside <code>src/</code>. This kind of guardrail belongs in a hook, not a prompt — prompts can be ignored, hooks cannot.</p>
+
+    <div class="codeblock">
+      <div class="codeblock-header">
+        <span class="codeblock-title">.claude/settings.json</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre>{
+  <span class="c-key">"hooks"</span>: {
+    <span class="c-key">"PreToolUse"</span>: [
+      {
+        <span class="c-key">"matcher"</span>: <span class="c-str">"Bash"</span>,
+        <span class="c-key">"hooks"</span>: [{
+          <span class="c-key">"type"</span>: <span class="c-str">"command"</span>,
+          <span class="c-key">"command"</span>: <span class="c-str">".claude/hooks/block-dangerous.sh"</span>
+        }]
+      },
+      {
+        <span class="c-key">"matcher"</span>: <span class="c-str">"Write|Edit"</span>,
+        <span class="c-key">"hooks"</span>: [{
+          <span class="c-key">"type"</span>: <span class="c-str">"command"</span>,
+          <span class="c-key">"command"</span>: <span class="c-str">".claude/hooks/scope-writes.sh"</span>
+        }]
+      }
+    ]
+  }
+}</pre>
+    </div>
+
+    <div class="codeblock">
+      <div class="codeblock-header">
+        <span class="codeblock-title">.claude/hooks/block-dangerous.sh</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><span class="c-comment">#!/usr/bin/env bash</span>
+<span class="c-comment"># Reads tool input from stdin as JSON; exit 2 blocks the operation</span>
+
+INPUT=$(cat)
+CMD=$(echo <span class="c-str">"$INPUT"</span> | jq -r <span class="c-str">'.tool_input.command'</span>)
+
+<span class="c-key">if</span> echo <span class="c-str">"$CMD"</span> | grep -qE <span class="c-str">'rm -rf|:(){|&gt; /dev/sd'</span>; <span class="c-key">then</span>
+  echo <span class="c-str">"Blocked: dangerous command pattern"</span> &gt;&amp;2
+  <span class="c-key">exit</span> 2
+<span class="c-key">fi</span>
+<span class="c-key">exit</span> 0</pre>
+    </div>
+
+    <p>Test it: ask Claude to <em>"clean up build artifacts with rm -rf dist"</em>. The hook should block before Bash runs.</p>
+  </div>
+
+  <!-- Checkpoint -->
+  <div class="lesson">
+    <div class="lesson-header">
+      <span class="lesson-tag checkpoint">Checkpoint 03</span>
+      <span class="lesson-duration">automated validator</span>
+    </div>
+    <h3>Validate your work.</h3>
+
+    <div class="checkpoint-card">
+      <h4>Run the validator</h4>
+
+      <div class="codeblock" style="margin: 1.5rem 0;">
+        <div class="codeblock-header">
+          <span class="codeblock-title">terminal</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre>npm run check:m3</pre>
+      </div>
+
+      <ul class="check-list">
+        <li><span class="check-mark" onclick="toggleCheck(this)"></span> GitHub MCP server is connected</li>
+        <li><span class="check-mark" onclick="toggleCheck(this)"></span> Custom devpilot-team MCP server registered in .mcp.json</li>
+        <li><span class="check-mark" onclick="toggleCheck(this)"></span> All 3 custom tools (oncall, list_incidents, acknowledge) respond</li>
+        <li><span class="check-mark" onclick="toggleCheck(this)"></span> PreToolUse hook for Bash blocks rm -rf</li>
+        <li><span class="check-mark" onclick="toggleCheck(this)"></span> PreToolUse hook for Write rejects paths outside src/</li>
+        <li><span class="check-mark" onclick="toggleCheck(this)"></span> Hook scripts are executable (chmod +x)</li>
+      </ul>
+
+      <div class="checkpoint-actions">
+        <button class="btn-validate" onclick="simulateValidate(this)">▶ Simulate validator</button>
+        <button class="btn-complete" id="completeBtn" onclick="completeModule(3)">Mark module complete</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="lesson-nav">
+    <a href="02-skills.html">
+      <span>← Previous</span>
+      <span>Module 02 — Skills</span>
+    </a>
+    <a href="04-subagents.html" class="next">
+      <span>Up next</span>
+      <span>Module 04 — Subagents →</span>
+    </a>
+  </div>
+
+</div>
+
+<footer>
+  <div class="footer-bottom" style="border: none; padding: 0;">
+    <span>© 2026 · Built with Claude Code</span>
+    <span><a href="../index.html">← Course home</a></span>
+  </div>
+</footer>
+
+<div class="toast" id="toast">Saved</div>
+
+<script src="../js/app.js"></script>
+</body>
+</html>

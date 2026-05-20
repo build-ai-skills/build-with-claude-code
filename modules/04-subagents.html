@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Module 04 — Subagents &amp; Agent Teams · Build With Claude Code</title>
+<meta name="description" content="Build a researcher → implementer → reviewer pipeline. Know when to graduate to Agent Teams." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..900,0..100,0..1&family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/styles.css">
+</head>
+<body data-page="module" data-module-num="4">
+
+<div class="topbar">
+  <a href="../index.html">
+    <div class="topbar-brand">Build With <span>Claude Code</span></div>
+  </a>
+  <div class="topbar-progress">
+    <span id="progressLabel">0 / 6</span>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="breadcrumb">
+    <a href="../index.html">Course</a>
+    <span class="breadcrumb-sep">/</span>
+    <span>Module 04</span>
+  </div>
+
+  <div class="detail-header">
+    <div>
+      <div class="hero-eyebrow" style="margin-bottom: 1rem;">Module 04 · ~135 min</div>
+      <h1 class="detail-title">Subagents &amp; <em>Agent Teams.</em></h1>
+      <p class="detail-lede">Subagents are how you keep your main context clean. Spawn a fresh-context worker, give it a focused job, get back only the summary. This is the unlock for serious work.</p>
+    </div>
+
+    <div class="detail-sidebar">
+      <div class="sidebar-title">By the end, you can</div>
+      <div class="sidebar-objective">Build a subagent with restricted tools</div>
+      <div class="sidebar-objective">Compose subagents into a pipeline</div>
+      <div class="sidebar-objective">Recognize when context bloat hurts</div>
+      <div class="sidebar-objective">Choose subagents vs. Agent Teams</div>
+      <div class="sidebar-objective">Wire permission scopes per agent</div>
+    </div>
+  </div>
+
+  <!-- Lesson 1: Concept -->
+  <div class="lesson">
+    <div class="lesson-header">
+      <span class="lesson-tag">Lesson 4.1</span>
+      <span class="lesson-duration">~25 min · read</span>
+    </div>
+    <h3>Subagents map; the main agent reduces.</h3>
+
+    <p>A subagent is an autonomous worker spawned with <strong>fresh context</strong>, its own <strong>system prompt</strong>, its own <strong>tool restrictions</strong>, and its own <strong>permission scope</strong>. It does focused work and returns a summary to the main agent. The intermediate reasoning never pollutes your main context.</p>
+
+    <p>The analogy: subagents are MapReduce workers. Each maps over a subtask independently; the main agent reduces the results. This is why three subagents using 30K tokens each still leaves your main context at the 10K-token summary level — clean and snappy.</p>
+
+    <h4>When to use a subagent</h4>
+
+    <ul>
+      <li><strong>The work is exploratory</strong> — reading lots of files, searching the codebase. Don't pollute main context with all that.</li>
+      <li><strong>The work needs different permissions</strong> — a "researcher" gets read-only, an "implementer" gets writes scoped to <code>src/</code>.</li>
+      <li><strong>The work is repeatable</strong> — a "test runner" subagent runs tests and reports. Used dozens of times per session.</li>
+    </ul>
+
+    <h4>The frontmatter contract</h4>
+
+    <div class="codeblock">
+      <div class="codeblock-header">
+        <span class="codeblock-title">.claude/agents/researcher.md</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><span class="c-dim">---</span>
+<span class="c-key">name</span>: <span class="c-str">researcher</span>
+<span class="c-key">description</span>: <span class="c-str">Read-only research agent. Given a feature description,
+             returns a brief listing relevant files, prior implementations,
+             and edge cases. Never writes.</span>
+<span class="c-key">tools</span>: <span class="c-str">[Read, Grep, Glob]</span>
+<span class="c-key">model</span>: <span class="c-str">claude-sonnet-4-6</span>
+<span class="c-dim">---</span>
+
+You are a careful research agent. Given a feature description:
+
+<span class="c-key">1.</span> Find all files likely involved using Grep + Glob.
+<span class="c-key">2.</span> Read the most relevant 3-5 in full.
+<span class="c-key">3.</span> Identify any prior similar implementations to use as a pattern.
+<span class="c-key">4.</span> List 2-3 edge cases the implementer should think about.
+
+Return a markdown brief with sections: <span class="c-str">Files</span>, <span class="c-str">Patterns</span>, <span class="c-str">Edge Cases</span>.
+Do not propose code. Your job is to make implementation easier, not to do it.</pre>
+    </div>
+
+    <h4>Subagents vs. Agent Teams</h4>
+
+    <p>Subagents are workers. Agent Teams are peers with a <em>shared task list</em> that they can read and update mid-task.</p>
+
+    <ul>
+      <li><strong>Subagents</strong> — independent. They don't talk to each other. Cheaper, more predictable. Use 95% of the time.</li>
+      <li><strong>Agent Teams</strong> — collaborative. The "implementer" can ping the "reviewer" mid-task. Use only when coordination is the point.</li>
+    </ul>
+
+    <p>Start with subagents. Upgrade only when you've seen a real coordination need three times.</p>
+  </div>
+
+  <!-- Codelab 1 -->
+  <div class="lesson">
+    <div class="lesson-header">
+      <span class="lesson-tag codelab">Codelab 4.1</span>
+      <span class="lesson-duration">~60 min · hands-on</span>
+    </div>
+    <h3>Build the three-agent pipeline.</h3>
+
+    <p>You'll create three subagents that work together: <strong>researcher</strong> finds the lay of the land, <strong>implementer</strong> writes the code, <strong>reviewer</strong> runs tests and gives feedback. Total code: under 200 lines across all three.</p>
+
+    <h4>Step 1 — Create the researcher</h4>
+
+    <p>Use the template from Lesson 4.1. Save as <code>.claude/agents/researcher.md</code>.</p>
+
+    <h4>Step 2 — Create the implementer</h4>
+
+    <div class="codeblock">
+      <div class="codeblock-header">
+        <span class="codeblock-title">.claude/agents/implementer.md</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><span class="c-dim">---</span>
+<span class="c-key">name</span>: <span class="c-str">implementer</span>
+<span class="c-key">description</span>: <span class="c-str">Writes code based on a research brief. Scoped to src/.
+             Does not run tests — that's the reviewer's job.</span>
+<span class="c-key">tools</span>: <span class="c-str">[Read, Write, Edit, Grep, Glob]</span>
+<span class="c-key">disallowedTools</span>: <span class="c-str">[Bash]</span>
+<span class="c-dim">---</span>
+
+You write code based on the research brief you're given.
+
+<span class="c-comment">## Rules</span>
+
+- Only edit files under <span class="c-str">`src/`</span>. Never touch tests, configs, or migrations
+  unless the brief explicitly says to.
+- Match the existing style. If the brief mentions a prior pattern, use it.
+- Make the smallest change that solves the problem.
+- Return a structured summary: <span class="c-str">files changed</span>, <span class="c-str">new exports</span>, <span class="c-str">breaking changes</span>.</pre>
+    </div>
+
+    <h4>Step 3 — Create the reviewer</h4>
+
+    <div class="codeblock">
+      <div class="codeblock-header">
+        <span class="codeblock-title">.claude/agents/reviewer.md</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><span class="c-dim">---</span>
+<span class="c-key">name</span>: <span class="c-str">reviewer</span>
+<span class="c-key">description</span>: <span class="c-str">Read-only reviewer with Bash for running tests. Returns
+             a structured review: pass/fail, coverage delta, suggested fixes.</span>
+<span class="c-key">tools</span>: <span class="c-str">[Read, Grep, Glob, Bash]</span>
+<span class="c-dim">---</span>
+
+You review code changes by running the test suite and reading the diff.
+
+<span class="c-comment">## Process</span>
+
+<span class="c-key">1.</span> Run <span class="c-str">`npm test`</span>. Capture pass/fail count and coverage.
+<span class="c-key">2.</span> Read the diff with <span class="c-str">`git diff main`</span>.
+<span class="c-key">3.</span> Check: any new TODO comments? Any console.log left in? Any obvious
+   typos or duplicated code?
+<span class="c-key">4.</span> Return a markdown review with sections: <span class="c-str">Tests</span>, <span class="c-str">Diff Quality</span>, <span class="c-str">Suggestions</span>.</pre>
+    </div>
+
+    <h4>Step 4 — Invoke the pipeline</h4>
+
+    <p>In Claude Code:</p>
+
+    <div class="codeblock">
+      <div class="codeblock-header">
+        <span class="codeblock-title">prompt</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre>Add a `priority` field to tasks (low | medium | high, optional).
+
+Use the researcher to find the relevant files and patterns,
+then the implementer to make the change,
+then the reviewer to verify and report.</pre>
+    </div>
+
+    <p>Watch how each subagent reports back with a clean summary. Your main context stays minimal because the heavy reading and writing happened in isolated contexts.</p>
+  </div>
+
+  <!-- Codelab 2 -->
+  <div class="lesson">
+    <div class="lesson-header">
+      <span class="lesson-tag codelab">Codelab 4.2</span>
+      <span class="lesson-duration">~30 min · hands-on</span>
+    </div>
+    <h3>Upgrade to an Agent Team.</h3>
+
+    <p>Same problem. This time the three agents coordinate via a shared task list — the reviewer can flag concerns to the implementer mid-task, instead of only at the end.</p>
+
+    <div class="codeblock">
+      <div class="codeblock-header">
+        <span class="codeblock-title">prompt</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre>Use an agent team to add a `due_date` field to tasks.
+
+Team:
+- researcher: finds relevant files and migration patterns
+- implementer: writes the code and migration
+- reviewer: runs tests, but checks in mid-implementation if
+  the implementer is about to touch the test infrastructure
+
+The team should share a task list and hand off explicitly.</pre>
+    </div>
+
+    <h4>Compare the transcripts</h4>
+
+    <p>Run both the pipeline version (Codelab 4.1) and the team version (this one). Open both transcripts side by side. Notice:</p>
+
+    <ul>
+      <li>How many tokens each used (Agent Teams usually cost 2-3× more)</li>
+      <li>Whether the team version caught anything the pipeline missed</li>
+      <li>How much main-context noise each created</li>
+    </ul>
+
+    <p>The honest verdict for most tasks: subagents are enough. Agent Teams shine when the work genuinely needs negotiation — e.g. "spec, implement, and validate a payment integration."</p>
+  </div>
+
+  <!-- Checkpoint -->
+  <div class="lesson">
+    <div class="lesson-header">
+      <span class="lesson-tag checkpoint">Checkpoint 04</span>
+      <span class="lesson-duration">automated validator</span>
+    </div>
+    <h3>Validate your work.</h3>
+
+    <div class="checkpoint-card">
+      <h4>Run the validator</h4>
+
+      <div class="codeblock" style="margin: 1.5rem 0;">
+        <div class="codeblock-header">
+          <span class="codeblock-title">terminal</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre>npm run check:m4</pre>
+      </div>
+
+      <ul class="check-list">
+        <li><span class="check-mark" onclick="toggleCheck(this)"></span> .claude/agents/researcher.md exists with read-only tools</li>
+        <li><span class="check-mark" onclick="toggleCheck(this)"></span> .claude/agents/implementer.md exists with src/-scoped writes</li>
+        <li><span class="check-mark" onclick="toggleCheck(this)"></span> .claude/agents/reviewer.md exists with Bash for tests</li>
+        <li><span class="check-mark" onclick="toggleCheck(this)"></span> Priority field landed on tasks with passing tests</li>
+        <li><span class="check-mark" onclick="toggleCheck(this)"></span> Implementer audit log shows no reads outside src/ or migrations/</li>
+        <li><span class="check-mark" onclick="toggleCheck(this)"></span> Agent team transcript saved to .claude/transcripts/</li>
+      </ul>
+
+      <div class="checkpoint-actions">
+        <button class="btn-validate" onclick="simulateValidate(this)">▶ Simulate validator</button>
+        <button class="btn-complete" id="completeBtn" onclick="completeModule(4)">Mark module complete</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="lesson-nav">
+    <a href="03-mcp.html">
+      <span>← Previous</span>
+      <span>Module 03 — MCP</span>
+    </a>
+    <a href="05-parallel.html" class="next">
+      <span>Up next</span>
+      <span>Module 05 — Parallel →</span>
+    </a>
+  </div>
+
+</div>
+
+<footer>
+  <div class="footer-bottom" style="border: none; padding: 0;">
+    <span>© 2026 · Built with Claude Code</span>
+    <span><a href="../index.html">← Course home</a></span>
+  </div>
+</footer>
+
+<div class="toast" id="toast">Saved</div>
+
+<script src="../js/app.js"></script>
+</body>
+</html>

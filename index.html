@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Build With Claude Code — A Self-Paced Course</title>
+<meta name="description" content="A six-module, project-driven course for developers. Stop using Claude Code as a fancy autocomplete. Ship real agentic systems." />
+<meta property="og:title" content="Build With Claude Code" />
+<meta property="og:description" content="A six-module, project-driven course. Ship real agentic systems with Claude Code." />
+<meta property="og:type" content="website" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..900,0..100,0..1&family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="home">
+
+<!-- Top bar -->
+<div class="topbar">
+  <a href="index.html">
+    <div class="topbar-brand">Build With <span>Claude Code</span></div>
+  </a>
+  <div class="topbar-progress">
+    <span id="progressLabel">0 / 6</span>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+</div>
+
+<!-- Hero -->
+<section class="hero container">
+  <div class="hero-eyebrow anim-1">A Self-Paced Cohort Course</div>
+  <h1 class="anim-2">Stop using Claude Code<br>as a <em>fancy autocomplete.</em></h1>
+  <p class="hero-lede anim-3">
+    A six-module, project-driven course. By the end, you've shipped <strong>DevPilot</strong> —
+    a real agentic CLI with skills, MCP servers, subagent teams, and a nightly audit loop.
+    No toy demos. Just the patterns engineers actually run in production.
+  </p>
+
+  <div class="hero-cta anim-4">
+    <a href="modules/01-context.html" class="btn-primary">
+      Start Module 1 <span class="btn-arrow">→</span>
+    </a>
+    <a href="#syllabus" class="btn-secondary">
+      See the syllabus <span class="btn-arrow">↓</span>
+    </a>
+  </div>
+
+  <div class="hero-meta anim-5">
+    <div class="hero-meta-item">
+      <span class="hero-meta-label">Format</span>
+      <span class="hero-meta-value">Self-paced</span>
+    </div>
+    <div class="hero-meta-item">
+      <span class="hero-meta-label">Duration</span>
+      <span class="hero-meta-value">~16 hours</span>
+    </div>
+    <div class="hero-meta-item">
+      <span class="hero-meta-label">Modules</span>
+      <span class="hero-meta-value">6 + capstone</span>
+    </div>
+    <div class="hero-meta-item">
+      <span class="hero-meta-label">Codelabs</span>
+      <span class="hero-meta-value">14 hands-on</span>
+    </div>
+  </div>
+</section>
+
+<!-- Project showcase -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-number">§ 01</div>
+      <h2 class="section-title">The project you'll <em>actually ship.</em></h2>
+    </div>
+
+    <div class="project-grid">
+      <div class="project-text">
+        <p>Every codelab adds to the same repository — a CLI tool called <strong>DevPilot</strong>. Module 4's subagents need Module 2's skills. Module 6's evals test Module 3's MCP server.</p>
+        <p>No toy demos. By hour sixteen, you have a real opinionated Claude Code setup you can paste into work on Monday — and a portfolio piece on GitHub that says <em>you know how this stack actually fits together.</em></p>
+        <p style="margin-top: 2rem;">
+          <a href="#syllabus" style="font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--burnt); text-decoration: none; border-bottom: 1px solid var(--burnt); padding-bottom: 2px;">See what gets built →</a>
+        </p>
+      </div>
+
+      <div class="terminal">
+        <div class="terminal-header">
+          <div class="terminal-dot"></div>
+          <div class="terminal-dot"></div>
+          <div class="terminal-dot"></div>
+          <div class="terminal-title">~/devpilot — claude</div>
+        </div>
+        <div class="terminal-body">
+          <div class="terminal-line"><span class="term-prompt">~/devpilot $</span> claude</div>
+          <div class="terminal-line term-dim">Loaded CLAUDE.md (412 tokens)</div>
+          <div class="terminal-line term-dim">Loaded 3 rules · 5 skills · 2 MCP servers</div>
+          <div class="terminal-line">&nbsp;</div>
+          <div class="terminal-line"><span class="term-prompt">›</span> Add a priority field to tasks.</div>
+          <div class="terminal-line">&nbsp;</div>
+          <div class="terminal-line term-comment"># Dispatching subagent team:</div>
+          <div class="terminal-line">  <span class="term-key">researcher</span><span class="term-dim"> → finding relevant files...</span></div>
+          <div class="terminal-line">  <span class="term-key">researcher</span><span class="term-ok"> ✓ found 4 files, 1 migration pattern</span></div>
+          <div class="terminal-line">  <span class="term-key">implementer</span><span class="term-dim"> → writing changes...</span></div>
+          <div class="terminal-line">  <span class="term-key">implementer</span><span class="term-ok"> ✓ 3 files edited, 1 migration added</span></div>
+          <div class="terminal-line">  <span class="term-key">reviewer</span><span class="term-dim"> → running tests...</span></div>
+          <div class="terminal-line">  <span class="term-key">reviewer</span><span class="term-ok"> ✓ 47 passed, coverage +2.1%</span></div>
+          <div class="terminal-line">&nbsp;</div>
+          <div class="terminal-line term-ok">→ Ready for review<span class="term-cursor"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="ornament">· · ·</div>
+
+<!-- Syllabus -->
+<section class="section" id="syllabus">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-number">§ 02</div>
+      <h2 class="section-title">Six modules, each ending in a <em>checkpoint that runs.</em></h2>
+    </div>
+
+    <div class="modules-grid" id="modulesGrid"></div>
+  </div>
+</section>
+
+<!-- Pull quote -->
+<section class="section">
+  <div class="container">
+    <div class="pullquote">
+      Most developers use one or two features of Claude Code without seeing how they stack together. This course is the missing map — and the keyboard time to internalize it.
+    </div>
+  </div>
+</section>
+
+<!-- Cohort CTA -->
+<section class="section">
+  <div class="container">
+    <div class="cohort-card">
+      <div>
+        <h3>Prefer a live cohort?</h3>
+        <p>The same material, condensed into a 2-day intensive with instructor support, peer review, and a Slack community.</p>
+      </div>
+      <a href="#" class="btn-primary">Join cohort waitlist →</a>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-brand">Build With <em>Claude Code</em></div>
+      <p class="footer-tagline">A self-paced course for developers who want to ship agentic systems, not just edit files faster.</p>
+    </div>
+    <div>
+      <h5>Course</h5>
+      <ul>
+        <li><a href="#syllabus">Syllabus</a></li>
+        <li><a href="modules/01-context.html">Module 01</a></li>
+        <li><a href="modules/06-agentic.html">Module 06</a></li>
+        <li><a href="#">DevPilot repo</a></li>
+      </ul>
+    </div>
+    <div>
+      <h5>Reference</h5>
+      <ul>
+        <li><a href="https://docs.claude.com/en/docs/claude-code/overview" target="_blank" rel="noopener">Claude Code docs</a></li>
+        <li><a href="https://github.com/anthropics/claude-code" target="_blank" rel="noopener">Claude Code GitHub</a></li>
+        <li><a href="https://modelcontextprotocol.io" target="_blank" rel="noopener">MCP spec</a></li>
+        <li><a href="#">FAQ</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 · Built with Claude Code</span>
+    <span>v1.0</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast">Saved</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>

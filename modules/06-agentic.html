@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Module 06 — Agentic Engineering · Build With Claude Code</title>
+<meta name="description" content="Build a nightly codebase auditor. Design an eval framework. Ship agents that run unattended." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..900,0..100,0..1&family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/styles.css">
+</head>
+<body data-page="module" data-module-num="6">
+
+<div class="topbar">
+  <a href="../index.html">
+    <div class="topbar-brand">Build With <span>Claude Code</span></div>
+  </a>
+  <div class="topbar-progress">
+    <span id="progressLabel">0 / 6</span>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="breadcrumb">
+    <a href="../index.html">Course</a>
+    <span class="breadcrumb-sep">/</span>
+    <span>Module 06</span>
+  </div>
+
+  <div class="detail-header">
+    <div>
+      <div class="hero-eyebrow" style="margin-bottom: 1rem;">Module 06 · ~90 min · the capstone</div>
+      <h1 class="detail-title">Agentic <em>Engineering.</em></h1>
+      <p class="detail-lede">Everything from the first five modules comes together. You'll build an agent that runs unattended on a schedule, wire it to an eval framework that catches regressions, and learn the patterns that turn one-shot prompts into long-running systems.</p>
+    </div>
+
+    <div class="detail-sidebar">
+      <div class="sidebar-title">By the end, you can</div>
+      <div class="sidebar-objective">Design unattended scheduled agents</div>
+      <div class="sidebar-objective">Build a minimal eval framework</div>
+      <div class="sidebar-objective">Wire retries, guardrails, and escalation</div>
+      <div class="sidebar-objective">Apply the compound-engineering pattern</div>
+      <div class="sidebar-objective">Ship agents that get sharper over time</div>
+    </div>
+  </div>
+
+  <!-- Lesson 1: Concept -->
+  <div class="lesson">
+    <div class="lesson-header">
+      <span class="lesson-tag">Lesson 6.1</span>
+      <span class="lesson-duration">~20 min · read</span>
+    </div>
+    <h3>From one-shot prompts to agentic systems.</h3>
+
+    <p>Vibe coding is one-shot: you describe, the model produces, you ship. It works for prototypes. It breaks at production scale.</p>
+
+    <p><strong>Agentic engineering</strong> is the alternative — orchestrating agents through a research → plan → execute → review → ship loop with the human as oversight, not typist. The agent runs against checks, fails loudly, retries with new information, and escalates when it's stuck.</p>
+
+    <h4>The five reliability primitives</h4>
+
+    <ol>
+      <li><strong>Idempotency</strong> — the agent can re-run safely. No double-posted Slack messages, no duplicate GitHub issues.</li>
+      <li><strong>Bounded autonomy</strong> — every agent has a <code>--max-actions</code> ceiling and a <code>--dry-run</code> mode.</li>
+      <li><strong>Deterministic checks</strong> — the agent's output is graded by code (regex, exit code, schema match), not by another model.</li>
+      <li><strong>Escalation paths</strong> — when the agent is uncertain, it pings a human. It does not guess and ship.</li>
+      <li><strong>Compounding learning</strong> — every correction becomes a new rule, skill, or eval. The system gets sharper over time.</li>
+    </ol>
+
+    <h4>The compound engineering loop</h4>
+
+    <p>This is the pattern that separates teams that grow with Claude Code from teams that plateau:</p>
+
+    <div class="codeblock">
+      <div class="codeblock-header">
+        <span class="codeblock-title">the loop</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre>Agent does work
+    ↓
+Human corrects something
+    ↓
+Correction becomes a new <span class="c-key">rule</span>, <span class="c-key">skill</span>, or <span class="c-key">eval</span>
+    ↓
+Next run incorporates it automatically
+    ↓
+Same correction never needed again</pre>
+    </div>
+
+    <p>Every time you find yourself correcting Claude on the same thing twice, that's a signal: write the rule, ship the skill, or add the eval. The agent should never need the same correction a third time.</p>
+  </div>
+
+  <!-- Codelab 1 -->
+  <div class="lesson">
+    <div class="lesson-header">
+      <span class="lesson-tag codelab">Codelab 6.1</span>
+      <span class="lesson-duration">~40 min · hands-on</span>
+    </div>
+    <h3>Build the nightly codebase auditor.</h3>
+
+    <p>An agent that runs every night against <code>main</code>, finds stale TODOs and oversized files, posts a markdown report to Slack via MCP, and opens GitHub issues for the top three findings. All of it unattended.</p>
+
+    <h4>Step 1 — Wire the schedule</h4>
+
+    <p>The starter provides a GitHub Action that triggers nightly. You write the agent prompt.</p>
+
+    <div class="codeblock">
+      <div class="codeblock-header">
+        <span class="codeblock-title">.github/workflows/nightly-audit.yml</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><span class="c-key">name</span>: <span class="c-str">Nightly codebase audit</span>
+
+<span class="c-key">on</span>:
+  <span class="c-key">schedule</span>:
+    - <span class="c-key">cron</span>: <span class="c-str">"0 2 * * *"</span>  <span class="c-comment"># 2 AM UTC nightly</span>
+  <span class="c-key">workflow_dispatch</span>:        <span class="c-comment"># also runnable manually</span>
+
+<span class="c-key">jobs</span>:
+  <span class="c-key">audit</span>:
+    <span class="c-key">runs-on</span>: <span class="c-str">ubuntu-latest</span>
+    <span class="c-key">steps</span>:
+      - <span class="c-key">uses</span>: <span class="c-str">actions/checkout@v4</span>
+      - <span class="c-key">name</span>: <span class="c-str">Run audit agent</span>
+        <span class="c-key">env</span>:
+          <span class="c-key">ANTHROPIC_API_KEY</span>: <span class="c-str">${{ secrets.ANTHROPIC_API_KEY }}</span>
+          <span class="c-key">SLACK_WEBHOOK</span>: <span class="c-str">${{ secrets.SLACK_WEBHOOK }}</span>
+        <span class="c-key">run</span>: <span class="c-str">npx claude-code-headless --agent auditor --max-actions 20</span></pre>
+    </div>
+
+    <h4>Step 2 — Author the auditor agent</h4>
+
+    <div class="codeblock">
+      <div class="codeblock-header">
+        <span class="codeblock-title">.claude/agents/auditor.md</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><span class="c-dim">---</span>
+<span class="c-key">name</span>: <span class="c-str">auditor</span>
+<span class="c-key">description</span>: <span class="c-str">Unattended nightly codebase auditor. Finds stale TODOs,
+             oversized files, and untested public functions. Posts
+             markdown report to Slack. Opens GitHub issues for top 3.</span>
+<span class="c-key">tools</span>: <span class="c-str">[Read, Grep, Glob, Bash]</span>
+<span class="c-key">maxTurns</span>: <span class="c-str">15</span>
+<span class="c-dim">---</span>
+
+You are an unattended audit agent. Run nightly against main.
+
+<span class="c-comment">## Audit checklist (in order)</span>
+
+<span class="c-key">1.</span> <span class="c-fn">**Stale TODOs**</span> — Grep for TODO/FIXME. For each, get the git blame
+   date. Anything older than <span class="c-str">30 days</span> is stale.
+
+<span class="c-key">2.</span> <span class="c-fn">**Oversized files**</span> — find . -name <span class="c-str">"*.ts"</span> -exec wc -l {} +
+   Flag any file over <span class="c-str">500 lines</span>.
+
+<span class="c-key">3.</span> <span class="c-fn">**Untested public functions**</span> — for each <span class="c-str">`export function`</span>,
+   check if a matching <span class="c-str">`*.test.ts`</span> imports it.
+
+<span class="c-comment">## Output</span>
+
+Write a markdown report to <span class="c-str">`audit/$(date +%Y-%m-%d).md`</span>:
+
+<span class="c-str">"""
+# Nightly Audit — {{date}}
+
+## Summary
+- Stale TODOs: {{count}}
+- Oversized files: {{count}}
+- Untested exports: {{count}}
+
+## Top 3 issues to open
+[ranked by severity, with file:line refs]
+"""</span>
+
+<span class="c-comment">## Side effects (in order, idempotent)</span>
+
+<span class="c-key">1.</span> Post the Summary section to Slack via webhook.
+<span class="c-key">2.</span> For each of the top 3 issues, check if a matching open GitHub
+   issue exists (by title). <span class="c-fn">If yes</span>, skip. <span class="c-fn">If no</span>, open one.
+<span class="c-key">3.</span> Commit the report file to <span class="c-str">`audit/`</span> on a branch
+   <span class="c-str">`audit-{{date}}`</span> and open a PR.</pre>
+    </div>
+
+    <h4>Step 3 — Add the guardrails</h4>
+
+    <p>An unattended agent must have hard limits. The auditor's are:</p>
+
+    <ul>
+      <li><strong>--max-actions 20</strong> — if it tries to do more than 20 tool calls, it stops.</li>
+      <li><strong>--dry-run support</strong> — running locally with <code>--dry-run</code> skips the Slack post and issue creation, just generates the report.</li>
+      <li><strong>Idempotency on issues</strong> — never open a duplicate issue. The agent checks first.</li>
+      <li><strong>Read-only tool set</strong> — no <code>Write</code> or <code>Edit</code> tools. The agent can <em>request</em> changes via PR but cannot edit files directly on <code>main</code>.</li>
+    </ul>
+
+    <h4>Step 4 — Test locally first</h4>
+
+    <div class="codeblock">
+      <div class="codeblock-header">
+        <span class="codeblock-title">terminal</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><span class="c-comment"># Dry run — no side effects, just generate the report</span>
+npx claude-code-headless --agent auditor --dry-run
+
+<span class="c-comment"># Real run — once you trust the report quality</span>
+npx claude-code-headless --agent auditor --max-actions 20</pre>
+    </div>
+  </div>
+
+  <!-- Codelab 2 -->
+  <div class="lesson">
+    <div class="lesson-header">
+      <span class="lesson-tag codelab">Codelab 6.2</span>
+      <span class="lesson-duration">~15 min · hands-on</span>
+    </div>
+    <h3>Add the eval harness.</h3>
+
+    <p>An eval is a golden input plus a deterministic check. Without evals, you don't know when your agent silently regresses. With them, every change against a known-good baseline tells you immediately if something broke.</p>
+
+    <h4>Step 1 — Create the evals folder</h4>
+
+    <div class="codeblock">
+      <div class="codeblock-header">
+        <span class="codeblock-title">terminal</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre>mkdir -p evals/cases
+touch evals/cases/m2-changelog-writer.yaml
+touch evals/cases/m4-priority-feature.yaml
+touch evals/cases/m6-auditor-report.yaml</pre>
+    </div>
+
+    <h4>Step 2 — Write a deterministic eval</h4>
+
+    <div class="codeblock">
+      <div class="codeblock-header">
+        <span class="codeblock-title">evals/cases/m2-changelog-writer.yaml</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><span class="c-key">name</span>: <span class="c-str">changelog-writer fires on five phrasings</span>
+<span class="c-key">module</span>: <span class="c-str">2</span>
+
+<span class="c-key">prompts</span>:
+  - <span class="c-str">"Update the changelog with the latest commits."</span>
+  - <span class="c-str">"Can you write release notes for the upcoming version?"</span>
+  - <span class="c-str">"Summarize what's changed since the last tag."</span>
+  - <span class="c-str">"Add a new entry to CHANGELOG.md."</span>
+  - <span class="c-str">"What should the v1.5 release notes say?"</span>
+
+<span class="c-key">checks</span>:
+  - <span class="c-key">type</span>: <span class="c-str">skill_invoked</span>
+    <span class="c-key">skill</span>: <span class="c-str">changelog-writer</span>
+    <span class="c-key">on_every_prompt</span>: <span class="c-str">true</span>
+
+  - <span class="c-key">type</span>: <span class="c-str">file_modified</span>
+    <span class="c-key">path</span>: <span class="c-str">CHANGELOG.md</span>
+
+  - <span class="c-key">type</span>: <span class="c-str">regex</span>
+    <span class="c-key">target</span>: <span class="c-str">CHANGELOG.md</span>
+    <span class="c-key">pattern</span>: <span class="c-str">'## \[Unreleased\]'</span>
+
+<span class="c-key">pass_threshold</span>: <span class="c-str">5/5</span></pre>
+    </div>
+
+    <h4>Step 3 — Run the suite</h4>
+
+    <div class="codeblock">
+      <div class="codeblock-header">
+        <span class="codeblock-title">terminal</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre>npm run eval
+
+<span class="c-comment"># Output:</span>
+<span class="c-comment"># ✓ m2-changelog-writer    5/5  (12.4s, 4.2k tokens)</span>
+<span class="c-comment"># ✓ m4-priority-feature    3/3  (8.1s, 2.8k tokens)</span>
+<span class="c-comment"># ✓ m6-auditor-report      4/4  (18.7s, 6.1k tokens)</span>
+<span class="c-comment">#</span>
+<span class="c-comment"># Pass rate: 12/12 (100%)</span></pre>
+    </div>
+
+    <p>Wire <code>npm run eval</code> into CI on every PR. Now you can never silently regress an agent.</p>
+  </div>
+
+  <!-- Checkpoint -->
+  <div class="lesson">
+    <div class="lesson-header">
+      <span class="lesson-tag checkpoint">Checkpoint 06</span>
+      <span class="lesson-duration">automated validator</span>
+    </div>
+    <h3>Validate your work.</h3>
+
+    <div class="checkpoint-card">
+      <h4>Run the final validator</h4>
+
+      <div class="codeblock" style="margin: 1.5rem 0;">
+        <div class="codeblock-header">
+          <span class="codeblock-title">terminal</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre>npm run check:m6</pre>
+      </div>
+
+      <ul class="check-list">
+        <li><span class="check-mark" onclick="toggleCheck(this)"></span> Auditor agent exists with read-only tools</li>
+        <li><span class="check-mark" onclick="toggleCheck(this)"></span> Nightly workflow exists with --max-actions guardrail</li>
+        <li><span class="check-mark" onclick="toggleCheck(this)"></span> Dry-run mode works without side effects</li>
+        <li><span class="check-mark" onclick="toggleCheck(this)"></span> Eval suite runs and reports pass rate</li>
+        <li><span class="check-mark" onclick="toggleCheck(this)"></span> Eval suite has at least 3 cases across modules</li>
+        <li><span class="check-mark" onclick="toggleCheck(this)"></span> Pass rate ≥ 80% on a clean run</li>
+        <li><span class="check-mark" onclick="toggleCheck(this)"></span> CI runs evals on every PR</li>
+      </ul>
+
+      <div class="checkpoint-actions">
+        <button class="btn-validate" onclick="simulateValidate(this)">▶ Simulate validator</button>
+        <button class="btn-complete" id="completeBtn" onclick="completeModule(6)">Mark module complete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Final pull quote / wrap -->
+  <div class="lesson">
+    <div class="pullquote" style="margin-top: 0;">
+      You've now built the full stack — context, skills, MCP, hooks, subagents, parallelism, evals. The next step isn't another course. It's shipping this pattern at work, finding what breaks, and writing the next rule.
+    </div>
+
+    <p style="margin-top: 2rem; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; letter-spacing: 0.04em; color: var(--taupe);">
+      Capstone idea: pick one repo at work. Apply this stack. Report back to the cohort Slack in 30 days.
+    </p>
+  </div>
+
+  <div class="lesson-nav">
+    <a href="05-parallel.html">
+      <span>← Previous</span>
+      <span>Module 05 — Parallel</span>
+    </a>
+    <a href="../index.html" class="next">
+      <span>You're done</span>
+      <span>Course home →</span>
+    </a>
+  </div>
+
+</div>
+
+<footer>
+  <div class="footer-bottom" style="border: none; padding: 0;">
+    <span>© 2026 · Built with Claude Code</span>
+    <span><a href="../index.html">← Course home</a></span>
+  </div>
+</footer>
+
+<div class="toast" id="toast">Saved</div>
+
+<script src="../js/app.js"></script>
+</body>
+</html>

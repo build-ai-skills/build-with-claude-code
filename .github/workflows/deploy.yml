@@ -1,0 +1,43 @@
+name: Deploy to GitHub Pages
+
+on:
+  # Deploys whenever main is updated
+  push:
+    branches: [main]
+
+  # Lets you manually trigger a deploy from the Actions tab
+  workflow_dispatch:
+
+# Permissions required for the Pages deployment
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Only allow one deploy at a time. If a newer one queues, cancel the in-progress one.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          # The whole repo is the site (no build step needed for a static site)
+          path: '.'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

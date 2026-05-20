@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Module 01 — Context Engineering · Build With Claude Code</title>
+<meta name="description" content="Treat the 200K window as a budget. Build a CLAUDE.md hierarchy with path-scoped rules." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..900,0..100,0..1&family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/styles.css">
+</head>
+<body data-page="module" data-module-num="1">
+
+<div class="topbar">
+  <a href="../index.html">
+    <div class="topbar-brand">Build With <span>Claude Code</span></div>
+  </a>
+  <div class="topbar-progress">
+    <span id="progressLabel">0 / 6</span>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="breadcrumb">
+    <a href="../index.html">Course</a>
+    <span class="breadcrumb-sep">/</span>
+    <span>Module 01</span>
+  </div>
+
+  <div class="detail-header">
+    <div>
+      <div class="hero-eyebrow" style="margin-bottom: 1rem;">Module 01 · ~90 min</div>
+      <h1 class="detail-title">Context <em>Engineering.</em></h1>
+      <p class="detail-lede">Every Claude Code feature loads something into context. If you can't budget context, you can't scale anything else. This module makes you fluent in the token economy.</p>
+    </div>
+
+    <div class="detail-sidebar">
+      <div class="sidebar-title">By the end, you can</div>
+      <div class="sidebar-objective">Explain the 200K window as a budget</div>
+      <div class="sidebar-objective">Build a CLAUDE.md hierarchy</div>
+      <div class="sidebar-objective">Use /clear, /compact, /context deliberately</div>
+      <div class="sidebar-objective">Move docs out of context into skills</div>
+      <div class="sidebar-objective">Diagnose context bloat in a real session</div>
+    </div>
+  </div>
+
+  <!-- Lesson 1: Concept -->
+  <div class="lesson">
+    <div class="lesson-header">
+      <span class="lesson-tag">Lesson 1.1</span>
+      <span class="lesson-duration">~15 min · read</span>
+    </div>
+    <h3>Context is a budget, not a feature.</h3>
+
+    <p>Treat the 200K-token window like a budget you're spending on every turn. Three things degrade as it fills: <strong>cost</strong> (every token is billed), <strong>latency</strong> (the model has more to attend to), and <strong>quality</strong> (signal gets diluted by noise the model has to ignore).</p>
+
+    <p>Claude Code reads context from three layers, in order of permanence:</p>
+
+    <ol>
+      <li><strong>Project memory:</strong> <code>CLAUDE.md</code> at the repo root. Loads every session. Invariant facts only.</li>
+      <li><strong>Path-scoped rules:</strong> <code>.claude/rules/*.md</code>. Auto-load when relevant files come into context. Behavior, not facts.</li>
+      <li><strong>Ephemeral:</strong> the session itself — files you open, commands you run, prompts you send.</li>
+    </ol>
+
+    <p>The "just enough context" principle: anything you can move <em>out</em> of permanent context and <em>into</em> on-demand loading (a skill, a rule, a referenced file) makes every future turn cheaper, faster, and sharper.</p>
+
+    <h4>Quick reference</h4>
+
+    <div class="codeblock">
+      <div class="codeblock-header">
+        <span class="codeblock-title">Slash commands you'll actually use</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><span class="c-comment"># Show what's in context right now (and how full it is)</span>
+/context
+
+<span class="c-comment"># Wipe context, keep session settings — use between tasks</span>
+/clear
+
+<span class="c-comment"># Summarize current context into a smaller form — use mid-task</span>
+/compact
+
+<span class="c-comment"># Edit the project's CLAUDE.md from inside Claude Code</span>
+/memory</pre>
+    </div>
+  </div>
+
+  <!-- Lesson 2: Codelab -->
+  <div class="lesson">
+    <div class="lesson-header">
+      <span class="lesson-tag codelab">Codelab 1.1</span>
+      <span class="lesson-duration">~20 min · hands-on</span>
+    </div>
+    <h3>Audit a bloated context.</h3>
+
+    <p>The <code>devpilot-starter</code> repo intentionally ships with a 4,000-line <code>CLAUDE.md</code> full of duplicated, stale, and oversized rules. You'll diagnose it.</p>
+
+    <h4>Step 1 — Clone and open</h4>
+    <div class="codeblock">
+      <div class="codeblock-header">
+        <span class="codeblock-title">terminal</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre>git clone https://github.com/devpilot-course/starter devpilot
+cd devpilot
+claude</pre>
+    </div>
+
+    <h4>Step 2 — Measure the damage</h4>
+
+    <p>Inside Claude Code, run <code>/context</code> and screenshot the usage bar. Then ask:</p>
+
+    <div class="codeblock">
+      <div class="codeblock-header">
+        <span class="codeblock-title">prompt</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre>What's our test framework, and where do tests live?</pre>
+    </div>
+
+    <p>Notice how long the reply takes and how much of CLAUDE.md was loaded just to answer one trivial question.</p>
+
+    <h4>Step 3 — Find the three categories of bloat</h4>
+
+    <p>Open <code>CLAUDE.md</code> in your editor. Find one example of each:</p>
+
+    <ul>
+      <li><strong>Stale</strong> — a rule that mentions a tool, file, or pattern no longer in the repo.</li>
+      <li><strong>Duplicated</strong> — the same instruction phrased two or three different ways.</li>
+      <li><strong>Oversized</strong> — a rule that should be a referenced file, not inline text.</li>
+    </ul>
+
+    <p>Note them down — you'll fix them in the next exercise.</p>
+  </div>
+
+  <!-- Lesson 3: Exercise -->
+  <div class="lesson">
+    <div class="lesson-header">
+      <span class="lesson-tag exercise">Exercise 1.2</span>
+      <span class="lesson-duration">~30 min · self-paced</span>
+    </div>
+    <h3>Rebuild CLAUDE.md from scratch.</h3>
+
+    <p>Now you'll restructure the starter repo's context into the right layers.</p>
+
+    <div class="exercise-card">
+      <h4>Your deliverables</h4>
+      <ul class="exercise-list">
+        <li>A new <code>CLAUDE.md</code> under <strong>500 tokens</strong> with only invariant project facts</li>
+        <li>At least three path-scoped rule files in <code>.claude/rules/</code></li>
+        <li>One of them: <code>tests.md</code> — only loads when test files are in context</li>
+        <li>One of them: <code>api-handlers.md</code> — only loads inside <code>src/api/</code></li>
+        <li>One of them: your choice (migrations? styling? CI?)</li>
+        <li>A short <code>NOTES.md</code> explaining what you moved where and why</li>
+      </ul>
+    </div>
+
+    <h4>Recommended frontmatter</h4>
+
+    <div class="codeblock">
+      <div class="codeblock-header">
+        <span class="codeblock-title">.claude/rules/tests.md</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><span class="c-dim">---</span>
+<span class="c-key">description</span>: <span class="c-str">Loads when working with test files. Defines test framework,
+             location, naming conventions, and coverage requirements.</span>
+<span class="c-key">globs</span>: <span class="c-str">["**/*.test.ts", "**/*.spec.ts", "tests/**"]</span>
+<span class="c-dim">---</span>
+
+<span class="c-comment"># Testing standards</span>
+
+We use Vitest. Tests live next to source files as <span class="c-str">`*.test.ts`</span>.
+Every new public function needs at least one test. Integration tests
+live in <span class="c-str">`tests/integration/`</span> and run with <span class="c-str">`npm run test:int`</span>.</pre>
+    </div>
+  </div>
+
+  <!-- Lesson 4: Checkpoint -->
+  <div class="lesson">
+    <div class="lesson-header">
+      <span class="lesson-tag checkpoint">Checkpoint 01</span>
+      <span class="lesson-duration">automated validator</span>
+    </div>
+    <h3>Validate your work.</h3>
+
+    <p>Every module ends with a self-grading checkpoint. Run the validator script in your repo. If anything fails, it tells you exactly which check missed and points to the right doc.</p>
+
+    <div class="checkpoint-card">
+      <h4>Run the validator</h4>
+      <p>From the root of your <code>devpilot</code> repo:</p>
+
+      <div class="codeblock" style="margin: 1.5rem 0;">
+        <div class="codeblock-header">
+          <span class="codeblock-title">terminal</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre>npm run check:m1</pre>
+      </div>
+
+      <p>The validator confirms:</p>
+
+      <ul class="check-list">
+        <li><span class="check-mark" onclick="toggleCheck(this)"></span> CLAUDE.md exists and is under 500 tokens</li>
+        <li><span class="check-mark" onclick="toggleCheck(this)"></span> At least 3 rule files in .claude/rules/ with valid frontmatter</li>
+        <li><span class="check-mark" onclick="toggleCheck(this)"></span> tests.md loads on test files (not migrations)</li>
+        <li><span class="check-mark" onclick="toggleCheck(this)"></span> api-handlers.md is path-scoped to src/api/</li>
+        <li><span class="check-mark" onclick="toggleCheck(this)"></span> NOTES.md exists and is non-empty</li>
+      </ul>
+
+      <div class="checkpoint-actions">
+        <button class="btn-validate" onclick="simulateValidate(this)">▶ Simulate validator</button>
+        <button class="btn-complete" id="completeBtn" onclick="completeModule(1)">Mark module complete</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="lesson-nav">
+    <a href="../index.html">
+      <span>↑ Back</span>
+      <span>Course home</span>
+    </a>
+    <a href="02-skills.html" class="next">
+      <span>Up next</span>
+      <span>Module 02 — Skills →</span>
+    </a>
+  </div>
+
+</div>
+
+<footer>
+  <div class="footer-bottom" style="border: none; padding: 0;">
+    <span>© 2026 · Built with Claude Code</span>
+    <span><a href="../index.html">← Course home</a></span>
+  </div>
+</footer>
+
+<div class="toast" id="toast">Saved</div>
+
+<script src="../js/app.js"></script>
+</body>
+</html>

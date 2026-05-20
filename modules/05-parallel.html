@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Module 05 — Parallel Development · Build With Claude Code</title>
+<meta name="description" content="Run multiple Claude Code sessions in parallel via git worktrees. Ship three features at once." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..900,0..100,0..1&family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/styles.css">
+</head>
+<body data-page="module" data-module-num="5">
+
+<div class="topbar">
+  <a href="../index.html">
+    <div class="topbar-brand">Build With <span>Claude Code</span></div>
+  </a>
+  <div class="topbar-progress">
+    <span id="progressLabel">0 / 6</span>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="breadcrumb">
+    <a href="../index.html">Course</a>
+    <span class="breadcrumb-sep">/</span>
+    <span>Module 05</span>
+  </div>
+
+  <div class="detail-header">
+    <div>
+      <div class="hero-eyebrow" style="margin-bottom: 1rem;">Module 05 · ~90 min</div>
+      <h1 class="detail-title">Parallel <em>Development.</em></h1>
+      <p class="detail-lede">One developer, three features in flight. The trick isn't more terminals — it's filesystem isolation. Git worktrees give every Claude Code session its own physical directory, no checkout dance, no conflicts.</p>
+    </div>
+
+    <div class="detail-sidebar">
+      <div class="sidebar-title">By the end, you can</div>
+      <div class="sidebar-objective">Set up git worktrees for parallel work</div>
+      <div class="sidebar-objective">Run 3+ Claude sessions without conflict</div>
+      <div class="sidebar-objective">Build a merge validation pipeline</div>
+      <div class="sidebar-objective">Catch divergent CLAUDE.md edits</div>
+      <div class="sidebar-objective">Recognize the parallelism anti-patterns</div>
+    </div>
+  </div>
+
+  <!-- Lesson 1: Concept -->
+  <div class="lesson">
+    <div class="lesson-header">
+      <span class="lesson-tag">Lesson 5.1</span>
+      <span class="lesson-duration">~15 min · read</span>
+    </div>
+    <h3>Worktrees beat branches.</h3>
+
+    <p>You could run three Claude Code sessions on three branches in the same directory. You shouldn't. The moment one session does a checkout, the others see a different filesystem mid-task and break.</p>
+
+    <p>A <strong>git worktree</strong> is a separate directory tied to the same repository. Each worktree has its own branch checked out. Three worktrees = three physical directories = three Claude Code sessions that never trip over each other.</p>
+
+    <div class="codeblock">
+      <div class="codeblock-header">
+        <span class="codeblock-title">terminal — creating worktrees</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><span class="c-comment"># From the main devpilot repo</span>
+git worktree add ../devpilot-dark-mode -b feature/dark-mode
+git worktree add ../devpilot-export -b feature/export-csv
+git worktree add ../devpilot-bulk -b feature/bulk-delete
+
+<span class="c-comment"># Verify</span>
+git worktree list</pre>
+    </div>
+
+    <h4>Three patterns where parallel work shines</h4>
+
+    <ol>
+      <li><strong>Independent features</strong> — three things in different parts of the codebase. The classic case.</li>
+      <li><strong>A/B implementations</strong> — try two approaches to the same problem, compare, keep the winner.</li>
+      <li><strong>Refactor + feature</strong> — the slow refactor runs in one tree, fast features in another. Rebase the feature on the refactor at the end.</li>
+    </ol>
+
+    <h4>The anti-patterns</h4>
+
+    <ul>
+      <li><strong>Three sessions, same file.</strong> They'll fight. Use one session.</li>
+      <li><strong>Divergent CLAUDE.md edits.</strong> Three trees each edit CLAUDE.md differently. Merge hell. Lock CLAUDE.md edits to <code>main</code> only.</li>
+      <li><strong>Forgetting to clean up.</strong> Old worktrees clutter <code>git worktree list</code> and eat disk.</li>
+    </ul>
+  </div>
+
+  <!-- Codelab 1 -->
+  <div class="lesson">
+    <div class="lesson-header">
+      <span class="lesson-tag codelab">Codelab 5.1</span>
+      <span class="lesson-duration">~50 min · hands-on</span>
+    </div>
+    <h3>Three features at once.</h3>
+
+    <p>You'll set up three worktrees, open three terminal panes, run Claude Code in each, and ship three features in parallel.</p>
+
+    <h4>Step 1 — Create worktrees</h4>
+
+    <p>Run the three <code>git worktree add</code> commands above.</p>
+
+    <h4>Step 2 — Open three terminal panes</h4>
+
+    <p>Use tmux, iTerm split panes, VS Code's split terminal, or three separate windows.</p>
+
+    <div class="codeblock">
+      <div class="codeblock-header">
+        <span class="codeblock-title">three separate terminals</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><span class="c-comment"># Terminal 1</span>
+cd ../devpilot-dark-mode && claude
+
+<span class="c-comment"># Terminal 2</span>
+cd ../devpilot-export && claude
+
+<span class="c-comment"># Terminal 3</span>
+cd ../devpilot-bulk && claude</pre>
+    </div>
+
+    <h4>Step 3 — Ship all three</h4>
+
+    <p>In each session, issue the feature prompt:</p>
+
+    <div class="codeblock">
+      <div class="codeblock-header">
+        <span class="codeblock-title">prompts (one per terminal)</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><span class="c-comment"># Terminal 1</span>
+Add a dark mode toggle. Respect prefers-color-scheme, store choice
+in localStorage, smooth transition on toggle.
+
+<span class="c-comment"># Terminal 2</span>
+Add CSV export for the tasks list. New button in the toolbar,
+filename includes today's date, columns: id, title, status, priority.
+
+<span class="c-comment"># Terminal 3</span>
+Add bulk delete. Checkbox column, "Delete selected" button appears
+when at least one is checked, confirm before destroying.</pre>
+    </div>
+
+    <p>Let them work. Check each periodically. The point of parallel work isn't speed of any one task — it's keeping you in flow while three things bake in parallel.</p>
+
+    <h4>Step 4 — Open three PRs</h4>
+
+    <p>From each worktree, push the branch and open a PR. Three PRs, one per feature, ready for the merge validation gate next.</p>
+  </div>
+
+  <!-- Codelab 2 -->
+  <div class="lesson">
+    <div class="lesson-header">
+      <span class="lesson-tag codelab">Codelab 5.2</span>
+      <span class="lesson-duration">~20 min · hands-on</span>
+    </div>
+    <h3>Automated merge validation.</h3>
+
+    <p>When you have multiple PRs open at once, you need a CI gate that prevents merge conflicts from sneaking in. For every PR, the CI checks out every <em>other</em> open PR's branch and runs the test suite against the merged result.</p>
+
+    <div class="codeblock">
+      <div class="codeblock-header">
+        <span class="codeblock-title">.github/workflows/cross-merge-check.yml</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><span class="c-key">name</span>: <span class="c-str">Cross-merge validation</span>
+
+<span class="c-key">on</span>:
+  <span class="c-key">pull_request</span>:
+    <span class="c-key">types</span>: <span class="c-str">[opened, synchronize, reopened]</span>
+
+<span class="c-key">jobs</span>:
+  <span class="c-key">cross-merge</span>:
+    <span class="c-key">runs-on</span>: <span class="c-str">ubuntu-latest</span>
+    <span class="c-key">steps</span>:
+      - <span class="c-key">uses</span>: <span class="c-str">actions/checkout@v4</span>
+        <span class="c-key">with</span>: { <span class="c-key">fetch-depth</span>: 0 }
+
+      - <span class="c-key">name</span>: <span class="c-str">Get other open PR branches</span>
+        <span class="c-key">run</span>: <span class="c-str">|</span>
+          gh pr list --state open --json headRefName \
+            -q <span class="c-str">'.[].headRefName'</span> &gt; other-prs.txt
+
+      - <span class="c-key">name</span>: <span class="c-str">Test against each merge</span>
+        <span class="c-key">run</span>: <span class="c-str">|</span>
+          <span class="c-key">while</span> read branch; <span class="c-key">do</span>
+            <span class="c-key">if</span> [ <span class="c-str">"$branch"</span> != <span class="c-str">"$GITHUB_HEAD_REF"</span> ]; <span class="c-key">then</span>
+              git checkout -b test-merge
+              git merge origin/$branch --no-edit || exit 1
+              npm test || exit 1
+              git checkout - &amp;&amp; git branch -D test-merge
+            <span class="c-key">fi</span>
+          <span class="c-key">done</span> &lt; other-prs.txt</pre>
+    </div>
+
+    <p>Commit this workflow, push, and watch the CI run on every open PR. The first time it catches a conflict you'd otherwise discover only at merge time, you'll feel the value.</p>
+  </div>
+
+  <!-- Checkpoint -->
+  <div class="lesson">
+    <div class="lesson-header">
+      <span class="lesson-tag checkpoint">Checkpoint 05</span>
+      <span class="lesson-duration">automated validator</span>
+    </div>
+    <h3>Validate your work.</h3>
+
+    <div class="checkpoint-card">
+      <h4>Run the validator</h4>
+
+      <div class="codeblock" style="margin: 1.5rem 0;">
+        <div class="codeblock-header">
+          <span class="codeblock-title">terminal</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre>npm run check:m5</pre>
+      </div>
+
+      <ul class="check-list">
+        <li><span class="check-mark" onclick="toggleCheck(this)"></span> Three worktrees exist (dark-mode, export, bulk-delete)</li>
+        <li><span class="check-mark" onclick="toggleCheck(this)"></span> Three feature branches with non-empty commits</li>
+        <li><span class="check-mark" onclick="toggleCheck(this)"></span> Each branch passes its own test suite</li>
+        <li><span class="check-mark" onclick="toggleCheck(this)"></span> No branch modified CLAUDE.md</li>
+        <li><span class="check-mark" onclick="toggleCheck(this)"></span> cross-merge-check.yml exists and is valid YAML</li>
+        <li><span class="check-mark" onclick="toggleCheck(this)"></span> All 3 PRs pass cross-merge validation</li>
+      </ul>
+
+      <div class="checkpoint-actions">
+        <button class="btn-validate" onclick="simulateValidate(this)">▶ Simulate validator</button>
+        <button class="btn-complete" id="completeBtn" onclick="completeModule(5)">Mark module complete</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="lesson-nav">
+    <a href="04-subagents.html">
+      <span>← Previous</span>
+      <span>Module 04 — Subagents</span>
+    </a>
+    <a href="06-agentic.html" class="next">
+      <span>Up next</span>
+      <span>Module 06 — Agentic →</span>
+    </a>
+  </div>
+
+</div>
+
+<footer>
+  <div class="footer-bottom" style="border: none; padding: 0;">
+    <span>© 2026 · Built with Claude Code</span>
+    <span><a href="../index.html">← Course home</a></span>
+  </div>
+</footer>
+
+<div class="toast" id="toast">Saved</div>
+
+<script src="../js/app.js"></script>
+</body>
+</html>

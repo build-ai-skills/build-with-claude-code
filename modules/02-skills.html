@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Module 02 — Automation with Skills · Build With Claude Code</title>
+<meta name="description" content="Author SKILL.md files from scratch. Build reusable workflows that trigger reliably without slash commands." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..900,0..100,0..1&family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/styles.css">
+</head>
+<body data-page="module" data-module-num="2">
+
+<div class="topbar">
+  <a href="../index.html">
+    <div class="topbar-brand">Build With <span>Claude Code</span></div>
+  </a>
+  <div class="topbar-progress">
+    <span id="progressLabel">0 / 6</span>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="breadcrumb">
+    <a href="../index.html">Course</a>
+    <span class="breadcrumb-sep">/</span>
+    <span>Module 02</span>
+  </div>
+
+  <div class="detail-header">
+    <div>
+      <div class="hero-eyebrow" style="margin-bottom: 1rem;">Module 02 · ~90 min</div>
+      <h1 class="detail-title">Automation <em>with Skills.</em></h1>
+      <p class="detail-lede">Skills are the macro system for Claude Code — reusable workflows that auto-invoke when relevant. Stop pasting the same 200-word prompt every time. Write it once.</p>
+    </div>
+
+    <div class="detail-sidebar">
+      <div class="sidebar-title">By the end, you can</div>
+      <div class="sidebar-objective">Author a SKILL.md with valid frontmatter</div>
+      <div class="sidebar-objective">Write descriptions that trigger reliably</div>
+      <div class="sidebar-objective">Reference supporting files and templates</div>
+      <div class="sidebar-objective">Choose skill vs. command vs. subagent</div>
+      <div class="sidebar-objective">Test skills against trigger variations</div>
+    </div>
+  </div>
+
+  <!-- Lesson 1: Concept -->
+  <div class="lesson">
+    <div class="lesson-header">
+      <span class="lesson-tag">Lesson 2.1</span>
+      <span class="lesson-duration">~15 min · read</span>
+    </div>
+    <h3>Skills are markdown that knows when to load itself.</h3>
+
+    <p>A skill is a folder at <code>.claude/skills/&lt;name&gt;/SKILL.md</code> containing instructions Claude reads <em>only when relevant</em>. The trigger isn't a slash command — it's the <code>description</code> field in the frontmatter. When Claude sees a prompt that matches the description, the skill loads. Otherwise it stays out of context.</p>
+
+    <p>This is the killer feature. Your team's twenty-page "how we write PR descriptions" doc doesn't pollute every session — it sits dormant and loads only when someone asks for a PR description.</p>
+
+    <h4>The anatomy</h4>
+
+    <div class="codeblock">
+      <div class="codeblock-header">
+        <span class="codeblock-title">.claude/skills/changelog-writer/SKILL.md</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><span class="c-dim">---</span>
+<span class="c-key">name</span>: <span class="c-str">changelog-writer</span>
+<span class="c-key">description</span>: <span class="c-str">Use whenever the user asks to update the changelog,
+             write release notes, or summarize recent commits into
+             a user-facing version history.</span>
+<span class="c-dim">---</span>
+
+<span class="c-comment"># Changelog writer</span>
+
+You write CHANGELOG.md entries in Keep a Changelog format.
+
+<span class="c-comment">## Process</span>
+
+<span class="c-key">1.</span> Run <span class="c-str">`git log --oneline $(git describe --tags --abbrev=0)..HEAD`</span>
+<span class="c-key">2.</span> Group commits by type: Added, Changed, Fixed, Removed
+<span class="c-key">3.</span> Rewrite each line as user-facing prose, not commit-speak
+<span class="c-key">4.</span> Open CHANGELOG.md and insert under <span class="c-str">## [Unreleased]</span>
+<span class="c-key">5.</span> Show the user the diff before committing
+
+See <span class="c-str">`example.md`</span> for a reference entry.</pre>
+    </div>
+
+    <h4>Three things that make a skill trigger reliably</h4>
+
+    <ol>
+      <li><strong>The description starts with "Use when..."</strong> or "Use whenever..." — explicit triggering language.</li>
+      <li><strong>It names the intents, not the actions.</strong> "Update the changelog" is an intent. "Write markdown" is not.</li>
+      <li><strong>It lists variant phrasings.</strong> "...changelog, release notes, or version history" — covers the three ways someone might ask.</li>
+    </ol>
+
+    <h4>Skill vs. command vs. subagent</h4>
+
+    <p>A common confusion. The rule:</p>
+
+    <ul>
+      <li><strong>Skill</strong> — repeated workflow that should auto-invoke. Lives in main context.</li>
+      <li><strong>Slash command</strong> — explicit user-triggered action (<code>/clear</code>, <code>/memory</code>). Built-in or in <code>.claude/commands/</code>.</li>
+      <li><strong>Subagent</strong> — work that should happen in <em>isolated context</em> so it doesn't pollute your session. (Module 4.)</li>
+    </ul>
+  </div>
+
+  <!-- Lesson 2: Codelab -->
+  <div class="lesson">
+    <div class="lesson-header">
+      <span class="lesson-tag codelab">Codelab 2.1</span>
+      <span class="lesson-duration">~25 min · hands-on</span>
+    </div>
+    <h3>Build the changelog-writer skill.</h3>
+
+    <p>You'll author a working skill end-to-end. The deliverable is a skill folder that auto-invokes on five different prompt phrasings.</p>
+
+    <h4>Step 1 — Create the skill folder</h4>
+
+    <div class="codeblock">
+      <div class="codeblock-header">
+        <span class="codeblock-title">terminal</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre>cd devpilot
+mkdir -p .claude/skills/changelog-writer
+touch .claude/skills/changelog-writer/SKILL.md
+touch .claude/skills/changelog-writer/example.md</pre>
+    </div>
+
+    <h4>Step 2 — Write the SKILL.md</h4>
+
+    <p>Use the template from Lesson 2.1. Pay close attention to the <code>description</code> — it's the trigger.</p>
+
+    <h4>Step 3 — Write the example.md reference</h4>
+
+    <div class="codeblock">
+      <div class="codeblock-header">
+        <span class="codeblock-title">.claude/skills/changelog-writer/example.md</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><span class="c-comment">## [1.4.0] - 2026-03-12</span>
+
+<span class="c-comment">### Added</span>
+- Bulk delete for tasks. You can now select multiple tasks and remove
+  them in one action. Useful for clearing completed sprints.
+- Dark mode. Respects your system preference, toggleable from settings.
+
+<span class="c-comment">### Changed</span>
+- Task priority is now optional. Existing tasks stay unchanged;
+  new tasks default to no priority.
+
+<span class="c-comment">### Fixed</span>
+- Tasks created near midnight no longer show tomorrow's date.</pre>
+    </div>
+
+    <h4>Step 4 — Test trigger reliability</h4>
+
+    <p>Open Claude Code in your repo. Send these five prompts in fresh sessions and confirm the skill loads each time:</p>
+
+    <div class="codeblock">
+      <div class="codeblock-header">
+        <span class="codeblock-title">test prompts</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre>1. Update the changelog with the latest commits.
+2. Can you write release notes for the upcoming version?
+3. Summarize what's changed since the last tag.
+4. Add a new entry to CHANGELOG.md.
+5. What should the v1.5 release notes say?</pre>
+    </div>
+
+    <p>If any of these <em>doesn't</em> trigger the skill, your description is too narrow. Iterate.</p>
+  </div>
+
+  <!-- Lesson 3: Exercise -->
+  <div class="lesson">
+    <div class="lesson-header">
+      <span class="lesson-tag exercise">Exercise 2.2</span>
+      <span class="lesson-duration">~35 min · self-paced</span>
+    </div>
+    <h3>Build your own skill.</h3>
+
+    <p>Pick one and ship it. The constraint: it must include at least one supporting file (a template, an example, or a reference doc).</p>
+
+    <div class="exercise-card">
+      <h4>Choose one</h4>
+      <ul class="exercise-list">
+        <li><strong>pr-describer</strong> — given a diff, write a PR description with summary, motivation, and test plan</li>
+        <li><strong>test-scaffolder</strong> — for an untested file, generate test stubs covering happy path and edge cases</li>
+        <li><strong>db-migration-writer</strong> — given a schema delta, emit a properly formatted Drizzle/Prisma/raw SQL migration</li>
+      </ul>
+    </div>
+
+    <h4>Constraints</h4>
+
+    <ul>
+      <li>Total skill folder under 2,000 tokens (use <code>npx token-count .claude/skills/&lt;name&gt;</code>)</li>
+      <li>At least one referenced helper file (template, example, or reference)</li>
+      <li>Description must trigger on at least three phrasing variations</li>
+      <li>The skill's process must include at least one verification step ("show the diff before committing", "ask the user to confirm", etc.)</li>
+    </ul>
+
+    <h4>Common failure modes (and the fix)</h4>
+
+    <p><strong>The skill never triggers.</strong> Description too narrow. Add intent variants and example phrases.</p>
+    <p><strong>The skill triggers on every prompt.</strong> Description too broad. Remove generic verbs like "help" or "write".</p>
+    <p><strong>Two skills fight to load.</strong> Their descriptions overlap. Tighten the boundary in both.</p>
+  </div>
+
+  <!-- Lesson 4: Checkpoint -->
+  <div class="lesson">
+    <div class="lesson-header">
+      <span class="lesson-tag checkpoint">Checkpoint 02</span>
+      <span class="lesson-duration">automated validator</span>
+    </div>
+    <h3>Validate your work.</h3>
+
+    <div class="checkpoint-card">
+      <h4>Run the validator</h4>
+      <p>The validator runs five test prompts and confirms the right skill (and only the right skill) fires for each.</p>
+
+      <div class="codeblock" style="margin: 1.5rem 0;">
+        <div class="codeblock-header">
+          <span class="codeblock-title">terminal</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre>npm run check:m2</pre>
+      </div>
+
+      <ul class="check-list">
+        <li><span class="check-mark" onclick="toggleCheck(this)"></span> changelog-writer skill exists with valid frontmatter</li>
+        <li><span class="check-mark" onclick="toggleCheck(this)"></span> changelog-writer triggers on all 5 test phrasings</li>
+        <li><span class="check-mark" onclick="toggleCheck(this)"></span> Your custom skill exists with valid frontmatter</li>
+        <li><span class="check-mark" onclick="toggleCheck(this)"></span> Custom skill includes at least one supporting file</li>
+        <li><span class="check-mark" onclick="toggleCheck(this)"></span> Custom skill triggers on 3+ phrasing variations</li>
+        <li><span class="check-mark" onclick="toggleCheck(this)"></span> No skill triggers on unrelated prompts ("what's the weather?")</li>
+      </ul>
+
+      <div class="checkpoint-actions">
+        <button class="btn-validate" onclick="simulateValidate(this)">▶ Simulate validator</button>
+        <button class="btn-complete" id="completeBtn" onclick="completeModule(2)">Mark module complete</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="lesson-nav">
+    <a href="01-context.html">
+      <span>← Previous</span>
+      <span>Module 01 — Context</span>
+    </a>
+    <a href="03-mcp.html" class="next">
+      <span>Up next</span>
+      <span>Module 03 — MCP →</span>
+    </a>
+  </div>
+
+</div>
+
+<footer>
+  <div class="footer-bottom" style="border: none; padding: 0;">
+    <span>© 2026 · Built with Claude Code</span>
+    <span><a href="../index.html">← Course home</a></span>
+  </div>
+</footer>
+
+<div class="toast" id="toast">Saved</div>
+
+<script src="../js/app.js"></script>
+</body>
+</html>
