@@ -2,7 +2,7 @@
 
 A self-paced, six-module online course on agentic engineering with Claude Code. Built as a static site for free hosting on GitHub Pages.
 
-🔗 **Live site:** _(set this after deployment — `https://<your-username>.github.io/<repo-name>/`)_
+🔗 **Live site:** _(`https://build-ai-skills.github.io/build-with-claude-code/`)_
 
 ---
 
